@@ -24,25 +24,25 @@ Bu doküman; **Rust (Axum) backend**, **TypeScript (Next.js/React) frontend** ve
 
 **MVP**:
 
-* Katalog: Kategori hiyerarşisi, ürün/variant, stok, görseller, arama.
-* Sepet & Checkout: Sepet, adresler, sipariş, ödeme entegrasyonu için placeholder.
-* Roller & Yetkiler: Kunde, Çalışan, Admin (RBAC).
-* Yönetim ekranları: Ürün, stok, sipariş yönetimi (Çalışan/Admin).
-* Dış Pazar/Yayın (MediaMarkt, Otto, Amazon vb.) için **bağlayıcı (connector)** temel şablon (ürün feed’i okuma/senkronizasyonu, cron ile).
+- Katalog: Kategori hiyerarşisi, ürün/variant, stok, görseller, arama.
+- Sepet & Checkout: Sepet, adresler, sipariş, ödeme entegrasyonu için placeholder.
+- Roller & Yetkiler: Kunde, Çalışan, Admin (RBAC).
+- Yönetim ekranları: Ürün, stok, sipariş yönetimi (Çalışan/Admin).
+- Dış Pazar/Yayın (MediaMarkt, Otto, Amazon vb.) için **bağlayıcı (connector)** temel şablon (ürün feed’i okuma/senkronizasyonu, cron ile).
 
 **Sonraki Fazlar**:
 
-* Kupon/indirim, iade süreçleri, kargo entegrasyonu, raporlama, çoklu dil/para birimi, gelişmiş arama/filtre.
+- Kupon/indirim, iade süreçleri, kargo entegrasyonu, raporlama, çoklu dil/para birimi, gelişmiş arama/filtre.
 
 ---
 
 ## 2) Teknoloji Seçimleri
 
-* **Backend (Rust):** `axum` + `tokio`, `tower-http`, `sqlx` (MySQL), `serde`, `tracing`, `jsonwebtoken` (JWT), `argon2` (şifre), `validator` (input), `uuid`, `time/chrono`, `dotenvy`.
-* **Frontend (TS):** Next.js (App Router), React, TanStack Query, Zod, React Hook Form, Tailwind, shadcn/ui.
-* **DB:** MySQL (InnoDB, FK + index), gerekirse `FULLTEXT` veya ileride Meilisearch/Elasticsearch.
-* **Queue/Jobs (opsiyonel):** Redis + background worker (senkronizasyon/cron).
-* **Container/CI:** Docker Compose, GitHub Actions.
+- **Backend (Rust):** `axum` + `tokio`, `tower-http`, `sqlx` (MySQL), `serde`, `tracing`, `jsonwebtoken` (JWT), `argon2` (şifre), `validator` (input), `uuid`, `time/chrono`, `dotenvy`.
+- **Frontend (TS):** Next.js (App Router), React, TanStack Query, Zod, React Hook Form, Tailwind, shadcn/ui.
+- **DB:** MySQL (InnoDB, FK + index), gerekirse `FULLTEXT` veya ileride Meilisearch/Elasticsearch.
+- **Queue/Jobs (opsiyonel):** Redis + background worker (senkronizasyon/cron).
+- **Container/CI:** Docker Compose, GitHub Actions.
 
 **Monolith modüler mimari** ile başla; domain modülleri bağımsız tutulur.
 
@@ -50,11 +50,11 @@ Bu doküman; **Rust (Axum) backend**, **TypeScript (Next.js/React) frontend** ve
 
 ## 3) Domain & Modüller
 
-* **Identity & RBAC:** kullanıcı, rol, yetki; oturum/JWT; parola.
-* **Catalog:** kategori (hiyerarşik), ürün, variant, fiyat, stok, görsel, özellikler (JSON).
-* **Cart & Checkout:** sepet, sepet kalemi, adres, sipariş, sipariş kalemi, ödeme/kargo placeholder.
-* **Fulfillment:** stok hareketi, kargo, durum geçişleri.
-* **Integrations:** dış pazar yerleri için connector kayıtları, import/export job’ları.
+- **Identity & RBAC:** kullanıcı, rol, yetki; oturum/JWT; parola.
+- **Catalog:** kategori (hiyerarşik), ürün, variant, fiyat, stok, görsel, özellikler (JSON).
+- **Cart & Checkout:** sepet, sepet kalemi, adres, sipariş, sipariş kalemi, ödeme/kargo placeholder.
+- **Fulfillment:** stok hareketi, kargo, durum geçişleri.
+- **Integrations:** dış pazar yerleri için connector kayıtları, import/export job’ları.
 
 ---
 
@@ -62,16 +62,16 @@ Bu doküman; **Rust (Axum) backend**, **TypeScript (Next.js/React) frontend** ve
 
 **Roller**
 
-* **kunde:** katalog görüntüleme, sepet/sipariş işlemleri, profil.
-* **calisan:** ürün/stok/sipariş görüntüleme & düzenleme; raporlar.
-* **admin:** tüm yetkiler + rol atama, kullanıcı yönetimi, sistem ayarları.
+- **kunde:** katalog görüntüleme, sepet/sipariş işlemleri, profil.
+- **calisan:** ürün/stok/sipariş görüntüleme & düzenleme; raporlar.
+- **admin:** tüm yetkiler + rol atama, kullanıcı yönetimi, sistem ayarları.
 
 **Örnek izin matrisi**
 
-* `catalog:read` → herkes (anon + kunde)
-* `cart:write`, `order:write` → kunde
-* `product:write`, `stock:write`, `order:update` → calisan, admin
-* `user:admin`, `role:admin`, `settings:admin` → admin
+- `catalog:read` → herkes (anon + kunde)
+- `cart:write`, `order:write` → kunde
+- `product:write`, `stock:write`, `order:update` → calisan, admin
+- `user:admin`, `role:admin`, `settings:admin` → admin
 
 JWT `claims.role` veya daha esnek model için `claims.permissions` kullanılır.
 
@@ -81,33 +81,33 @@ JWT `claims.role` veya daha esnek model için `claims.permissions` kullanılır.
 
 **identity**
 
-* `users` (id PK, email uniq, password\_hash, role, name, created\_at)
-* `addresses` (id, user\_id FK, type\[billing|shipping], ...)
+- `users` (id PK, email uniq, password_hash, role, name, created_at)
+- `addresses` (id, user_id FK, type\[billing|shipping], ...)
 
 **catalog**
 
-* `categories` (id, parent\_id NULL FK, slug uniq, name, path ltree-benzeri `path` text)
-* `products` (id, sku uniq, name, description, brand\_id FK NULL, is\_active, created\_at)
-* `product_variants` (id, product\_id FK, sku uniq, price DECIMAL(10,2), currency, barcode NULL, is\_active)
-* `product_images` (id, product\_id FK, url, alt)
-* `product_attributes` (id, product\_id, key, value) **veya** `products.attributes JSON`
-* `inventory` (id, variant\_id FK, qty INT, safety\_stock INT DEFAULT 0)
-* `brands` (id, name, slug)
-* `product_categories` (product\_id, category\_id) PK (product\_id, category\_id)
+- `categories` (id, parent_id NULL FK, slug uniq, name, path ltree-benzeri `path` text)
+- `products` (id, sku uniq, name, description, brand_id FK NULL, is_active, created_at)
+- `product_variants` (id, product_id FK, sku uniq, price DECIMAL(10,2), currency, barcode NULL, is_active)
+- `product_images` (id, product_id FK, url, alt)
+- `product_attributes` (id, product_id, key, value) **veya** `products.attributes JSON`
+- `inventory` (id, variant_id FK, qty INT, safety_stock INT DEFAULT 0)
+- `brands` (id, name, slug)
+- `product_categories` (product_id, category_id) PK (product_id, category_id)
 
 **cart & order**
 
-* `carts` (id, user\_id FK NULL (misafir sepeti de desteklenebilir), status\[active|converted|abandoned])
-* `cart_items` (id, cart\_id FK, variant\_id FK, qty INT, unit\_price DECIMAL(10,2))
-* `orders` (id, user\_id FK, number uniq, status\[new|paid|packed|shipped|delivered|cancelled|refunded], totals JSON, billing\_address\_id, shipping\_address\_id, created\_at)
-* `order_items` (id, order\_id FK, variant\_id FK, qty INT, unit\_price DECIMAL(10,2), tax JSON)
-* `payments` (id, order\_id FK, provider, amount DECIMAL(10,2), status\[pending|authorized|paid|failed|refunded], payload JSON)
-* `shipments` (id, order\_id FK, carrier, tracking\_no, status\[pending|shipped|delivered], payload JSON)
+- `carts` (id, user_id FK NULL (misafir sepeti de desteklenebilir), status\[active|converted|abandoned])
+- `cart_items` (id, cart_id FK, variant_id FK, qty INT, unit_price DECIMAL(10,2))
+- `orders` (id, user_id FK, number uniq, status\[new|paid|packed|shipped|delivered|cancelled|refunded], totals JSON, billing_address_id, shipping_address_id, created_at)
+- `order_items` (id, order_id FK, variant_id FK, qty INT, unit_price DECIMAL(10,2), tax JSON)
+- `payments` (id, order_id FK, provider, amount DECIMAL(10,2), status\[pending|authorized|paid|failed|refunded], payload JSON)
+- `shipments` (id, order_id FK, carrier, tracking_no, status\[pending|shipped|delivered], payload JSON)
 
 **integrations**
 
-* `connectors` (id, name\[amazon|otto|mediamarkt|custom], type\[feed|api], credentials JSON, is\_active)
-* `connector_jobs` (id, connector\_id FK, kind\[import|export], status\[pending|running|done|failed], started\_at, finished\_at, log TEXT)
+- `connectors` (id, name\[amazon|otto|mediamarkt|custom], type\[feed|api], credentials JSON, is_active)
+- `connector_jobs` (id, connector_id FK, kind\[import|export], status\[pending|running|done|failed], started_at, finished_at, log TEXT)
 
 > **Not:** MySQL’de JSON alanları için uygun index stratejisi planlayın; kritik alanlar normal sütun olarak tutulmalı.
 
@@ -268,35 +268,35 @@ CREATE TABLE connector_jobs (
 
 **Auth**
 
-* `POST /api/auth/register` {email, password, name}
-* `POST /api/auth/login` → {access\_token, refresh\_token}
-* `POST /api/auth/refresh`
-* `POST /api/auth/logout`
+- `POST /api/auth/register` {email, password, name}
+- `POST /api/auth/login` → {access_token, refresh_token}
+- `POST /api/auth/refresh`
+- `POST /api/auth/logout`
 
 **Catalog**
 
-* `GET /api/categories` (ağaç/hiyerarşi)
-* `GET /api/products` (sayfalama, filtre, q=arama)
-* `GET /api/products/:id`
-* `GET /api/variants/:id`
+- `GET /api/categories` (ağaç/hiyerarşi)
+- `GET /api/products` (sayfalama, filtre, q=arama)
+- `GET /api/products/:id`
+- `GET /api/variants/:id`
 
 **Cart & Checkout (kunde)**
 
-* `GET /api/cart`
-* `POST /api/cart/items` {variant\_id, qty}
-* `PATCH /api/cart/items/:id` {qty}
-* `DELETE /api/cart/items/:id`
-* `POST /api/checkout` → sipariş yaratır, ödeme linki/intent döner (provider mock)
+- `GET /api/cart`
+- `POST /api/cart/items` {variant_id, qty}
+- `PATCH /api/cart/items/:id` {qty}
+- `DELETE /api/cart/items/:id`
+- `POST /api/checkout` → sipariş yaratır, ödeme linki/intent döner (provider mock)
 
 **Admin/Çalışan** (RBAC: `product:write`, `order:update`)
 
-* `POST /api/admin/products` (CRUD)
-* `POST /api/admin/variants`
-* `PATCH /api/admin/stock` {variant\_id, delta}
-* `GET /api/admin/orders` (filtre: status)
-* `PATCH /api/admin/orders/:id/status` {status}
-* `POST /api/admin/connectors` (aktivasyon/ayar)
-* `POST /api/admin/connectors/:id/run` (job tetikle)
+- `POST /api/admin/products` (CRUD)
+- `POST /api/admin/variants`
+- `PATCH /api/admin/stock` {variant_id, delta}
+- `GET /api/admin/orders` (filtre: status)
+- `PATCH /api/admin/orders/:id/status` {status}
+- `POST /api/admin/connectors` (aktivasyon/ayar)
+- `POST /api/admin/connectors/:id/run` (job tetikle)
 
 ---
 
@@ -377,7 +377,7 @@ async fn admin_list_orders(auth: Auth, State(pool): State<MySqlPool>) -> impl In
 
 ## 9) Frontend (Next.js + TS) Yapısı
 
-```
+````
 apps/web/
   app/
     (public)/
@@ -398,8 +398,28 @@ apps/web/
     ui/* (shadcn)
     product-card.tsx, filters.tsx, navbar.tsx
   types/
-  hooks/
-```
+
+---
+
+## Local geliştirme — proxy ve başlatma
+
+Bu repo lokal geliştirme için şu şekilde yapılandırılmıştır:
+
+- Frontend (Next.js) yerel olarak 3000 portunda çalışır.
+- Backend (Axum) 3001 portunda çalışır.
+- Frontend'den yapılan `/api/*` istekleri Next.js konfigürasyonu aracılığıyla `http://localhost:3001/api/*` adresine proxy edilir. Böylece frontend kodunda `fetch('/api/...')` kullanabilirsiniz.
+
+Start script örneği:
+
+```bash
+./start.sh            # varsayılan: db up, backend 3001, frontend 3000
+./start.sh --restart-port 3001  # backend'i yeniden başlatır, frontend 3000'ı başlatır
+````
+
+Not: `start.sh` ayrıca `--restart-port` ile verilen portları kapatıp yeniden başlatma yeteneğine sahiptir.
+hooks/
+
+````
 
 * **Durum yönetimi:** TanStack Query (server state) + hafif `useLocalStorage` (anon sepet id’si).
 * **Form doğrulama:** Zod + RHF.
@@ -435,7 +455,7 @@ services:
     depends_on: [api]
 volumes:
   mysql_data: {}
-```
+````
 
 **Migration**: `sqlx migrate add init` → DDL’leri `migrations/*` altına koy; `sqlx migrate run`.
 
@@ -452,26 +472,26 @@ volumes:
 
 **Pazar Yeri Senkronizasyonu (örnek)**
 
-* Connector `import` job: XML/CSV feed → ürün/variant eşleme (SKU/UPC) → `products`/`variants` güncelle.
-* `export` job: stok/fiyat değişikliklerini dış pazara gönder.
+- Connector `import` job: XML/CSV feed → ürün/variant eşleme (SKU/UPC) → `products`/`variants` güncelle.
+- `export` job: stok/fiyat değişikliklerini dış pazara gönder.
 
 ---
 
 ## 12) Güvenlik & Kalite
 
-* Parola: `argon2id` + salt; rate-limit (`tower-governor`), CORS, güvenlik başlıkları.
-* Girdi doğrulama: `validator`/`zod`, SQLx bind parametreleri (SQL injection önler).
-* Yetki: route-guard + birim test.
-* Log/İzleme: `tracing` + request-id, structured logs.
-* Test: backend için `#[tokio::test]` + `reqwest`; frontend için Playwright/Cypress.
+- Parola: `argon2id` + salt; rate-limit (`tower-governor`), CORS, güvenlik başlıkları.
+- Girdi doğrulama: `validator`/`zod`, SQLx bind parametreleri (SQL injection önler).
+- Yetki: route-guard + birim test.
+- Log/İzleme: `tracing` + request-id, structured logs.
+- Test: backend için `#[tokio::test]` + `reqwest`; frontend için Playwright/Cypress.
 
 ---
 
 ## 13) CI/CD
 
-* **Build & Test:** GitHub Actions (Rust fmt/clippy/test, Node lint/test).
-* **Docker image’ler:** çok aşamalı build, `cargo-chef` cache.
-* **Deploy:** VPS/Kubernetes/Fly.io; MySQL yönetimi (backups, migrations).
+- **Build & Test:** GitHub Actions (Rust fmt/clippy/test, Node lint/test).
+- **Docker image’ler:** çok aşamalı build, `cargo-chef` cache.
+- **Deploy:** VPS/Kubernetes/Fly.io; MySQL yönetimi (backups, migrations).
 
 ---
 
@@ -511,7 +531,9 @@ pub async fn register(State(pool): State<MySqlPool>, Json(inp): Json<RegisterInp
 
 ```tsx
 export default async function CatalogPage() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/api/products`, { cache: 'no-store' });
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API}/api/products`, {
+    cache: "no-store",
+  });
   const data = await res.json();
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -527,10 +549,10 @@ export default async function CatalogPage() {
 
 ## 16) Sonraki Adımlar
 
-* Bu şemayı baz alıp **MVP migration** dosyalarını çıkar.
-* Backend’de **Auth + Catalog GET** endpointlerini çalıştır.
-* Frontend’de **katalog listesi + ürün detay + sepet** ile ilk demo.
-* Ardından **checkout** ve **admin panel**e geç.
+- Bu şemayı baz alıp **MVP migration** dosyalarını çıkar.
+- Backend’de **Auth + Catalog GET** endpointlerini çalıştır.
+- Frontend’de **katalog listesi + ürün detay + sepet** ile ilk demo.
+- Ardından **checkout** ve **admin panel**e geç.
 
 İhtiyaç olursa bu doküman üzerinden kod iskeleti (repo taslağı) üretebilir ve ilerledikçe detayları genişletebiliriz.
 
@@ -906,9 +928,15 @@ CREATE TABLE order_items (
 ### 17.10 Frontend: `apps/web/src/app/layout.tsx`
 
 ```tsx
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="tr"><body>{children}</body></html>
+    <html lang="tr">
+      <body>{children}</body>
+    </html>
   );
 }
 ```
@@ -916,14 +944,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ### 17.11 Frontend: `apps/web/src/app/page.tsx`
 
 ```tsx
-export default function Home() { return <main>Merhaba, kataloga gidin.</main>; }
+export default function Home() {
+  return <main>Merhaba, kataloga gidin.</main>;
+}
 ```
 
 ### 17.12 Frontend: basit katalog sayfası `apps/web/src/app/catalog/page.tsx`
 
 ```tsx
 async function getProducts() {
-  const res = await fetch(process.env.NEXT_PUBLIC_API + "/api/products", { cache: "no-store" });
+  const res = await fetch(process.env.NEXT_PUBLIC_API + "/api/products", {
+    cache: "no-store",
+  });
   return res.json();
 }
 export default async function Catalog() {
@@ -994,12 +1026,11 @@ migrate:
 
 ### 17.16 Sonraki Geliştirme Adımları
 
-* `auth/login`, `refresh` ve JWT üretimini ekle.
-* `cart/*` endpoint’lerini doldur (qty, fiyat doğrulama, stok kontrol).
-* Admin ürün CRUD ve stok güncelleme.
-* Kategori ağacını ve ürün filtrelemeyi frontend’e ekle.
-* Pazar yeri connector şablonlarını (job runner) ekle.
-
+- `auth/login`, `refresh` ve JWT üretimini ekle.
+- `cart/*` endpoint’lerini doldur (qty, fiyat doğrulama, stok kontrol).
+- Admin ürün CRUD ve stok güncelleme.
+- Kategori ağacını ve ürün filtrelemeyi frontend’e ekle.
+- Pazar yeri connector şablonlarını (job runner) ekle.
 
 Süper — repo iskeleti + migrations + temel kodu canvasa ekledim. Şimdi şu yolu izle:
 
